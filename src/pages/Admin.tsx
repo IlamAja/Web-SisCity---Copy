@@ -183,7 +183,8 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
   const [verifyAction, setVerifyAction] = useState<'accept' | 'reject' | null>(null)
   const localProposals = proposals
   const localUsers = users
-  const [homepageVoiceForm, setHomepageVoiceForm] = useState({ id: null as number | null, city: '', flag: '🌏', quote: '', name: '', role: '' })
+  const [homepageVoiceForm, setHomepageVoiceForm] = useState({ id: null as number | null, city: '', flag: '', quote: '', name: '', role: '' })
+  const [homepageVoiceFormOpen, setHomepageVoiceFormOpen] = useState(false)
   const [localRoles, setLocalRoles] = useState(roles)
   const localPersonnel = personnel
   const [personnelCountry, setPersonnelCountry] = useState('Indonesia')
@@ -197,7 +198,7 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
   const [roleForm, setRoleForm] = useState({ name: '', label: '', color: '#1a4030', permissions: defaultRolePermissions })
   const [personnelFormOpen, setPersonnelFormOpen] = useState(false)
   const [cityFormOpen, setCityFormOpen] = useState(false)
-  const [cityForm, setCityForm] = useState({ id: '', name: '', country: '', flag: '🌏', year: String(new Date().getFullYear()), description: '', coverImage: '', coverPosition: '50% 50%', population: '', area: '', timezone: '' })
+  const [cityForm, setCityForm] = useState({ id: '', name: '', country: '', flag: '', year: String(new Date().getFullYear()), description: '', coverImage: '', coverPosition: '50% 50%', population: '', area: '', timezone: '' })
   const [cityImageEditingId, setCityImageEditingId] = useState<string | null>(null)
   const [cityImageUrl, setCityImageUrl] = useState('')
   const [cityImagePosition, setCityImagePosition] = useState('center')
@@ -628,7 +629,7 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
   }
 
   const resetCityForm = () => {
-    setCityForm({ id: '', name: '', country: '', flag: '🌏', year: String(new Date().getFullYear()), description: '', coverImage: '', coverPosition: '50% 50%', population: '', area: '', timezone: '' })
+    setCityForm({ id: '', name: '', country: '', flag: '', year: String(new Date().getFullYear()), description: '', coverImage: '', coverPosition: '50% 50%', population: '', area: '', timezone: '' })
     setCityFormOpen(false)
   }
 
@@ -648,7 +649,7 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
       id: cityId,
       name,
       country,
-      flag: cityForm.flag || '🌏',
+      flag: cityForm.flag,
       year: Number(cityForm.year) || new Date().getFullYear(),
       description: cityForm.description.trim(),
       coverPosition: cityForm.coverPosition,
@@ -679,12 +680,14 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
     if (!homepageVoiceForm.city.trim() || !homepageVoiceForm.quote.trim() || !homepageVoiceForm.name.trim() || !homepageVoiceForm.role.trim()) return
     const voice = { ...homepageVoiceForm, id: homepageVoiceForm.id ?? Date.now(), city: homepageVoiceForm.city.trim(), quote: homepageVoiceForm.quote.trim(), name: homepageVoiceForm.name.trim(), role: homepageVoiceForm.role.trim() }
     setHomepageMessages(prev => ({ ...prev, voices: homepageVoiceForm.id ? prev.voices.map(item => item.id === homepageVoiceForm.id ? voice : item) : [...prev.voices, voice] }))
-    setHomepageVoiceForm({ id: null, city: '', flag: '🌏', quote: '', name: '', role: '' })
+    setHomepageVoiceForm({ id: null, city: '', flag: '', quote: '', name: '', role: '' })
+    setHomepageVoiceFormOpen(false)
   }
 
   const handleEditHomepageVoice = (voice: HomepageMessages['voices'][number]) => {
     const { id, city, flag, quote, name, role } = voice
     setHomepageVoiceForm({ id, city, flag, quote, name, role })
+    setHomepageVoiceFormOpen(true)
   }
 
   const handleDeleteHomepageVoice = (id: number) => {
@@ -817,13 +820,12 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
               {/* Stat cards */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '40px' }}>
                 {[
-                  { label: 'Partner Cities', value: '6', sub: 'active', color: G, icon: '🌏' },
-                  { label: 'Incoming Proposals', value: String(localProposals.length), sub: `${localProposals.filter(p => p.status === 'pending').length} pending`, color: '#b45309', icon: '📋' },
-                  { label: 'Active Users', value: String(localUsers.filter(u => u.status === 'active').length), sub: 'registered', color: '#1e40af', icon: '👥' },
-                  { label: 'Published Content', value: String(contentItems.filter(c => c.status === 'published').length), sub: 'articles & media', color: '#6d28d9', icon: '📰' },
+                  { label: 'Partner Cities', value: '6', sub: 'active', color: G },
+                  { label: 'Incoming Proposals', value: String(localProposals.length), sub: `${localProposals.filter(p => p.status === 'pending').length} pending`, color: '#b45309' },
+                  { label: 'Active Users', value: String(localUsers.filter(u => u.status === 'active').length), sub: 'registered', color: '#1e40af' },
+                  { label: 'Published Content', value: String(contentItems.filter(c => c.status === 'published').length), sub: 'articles & media', color: '#6d28d9' },
                 ].map(s => (
-                  <div key={s.label} style={{ backgroundColor: 'white', border: '1px solid #e8dfc9', padding: '24px', display: 'flex', gap: '16px', alignItems: 'center' }}>
-                    <div style={{ fontSize: '28px' }}>{s.icon}</div>
+                  <div key={s.label} style={{ backgroundColor: 'white', border: '1px solid #e8dfc9', padding: '24px' }}>
                     <div>
                       <div style={{ fontFamily: 'Fraunces, Georgia, serif', fontSize: '32px', color: s.color, fontWeight: 500, lineHeight: 1 }}>{s.value}</div>
                       <div style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(28,18,8,0.6)', marginTop: '3px' }}>{s.label}</div>
@@ -844,7 +846,7 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
                     <div key={p.id} style={{ padding: '16px 24px', borderBottom: '1px solid #f0ebe0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div>
                         <div style={{ fontSize: '13px', fontWeight: 600, color: G, marginBottom: '2px' }}>{p.title}</div>
-                        <div style={{ fontSize: '11px', color: 'rgba(28,18,8,0.5)' }}>{p.flag} {p.city} · {p.submittedBy}</div>
+                        <div style={{ fontSize: '11px', color: 'rgba(28,18,8,0.5)' }}>{p.city} · {p.submittedBy}</div>
                       </div>
                       <button onClick={() => { setTab('proposals'); setSelectedProposal(p.id) }} style={{ fontSize: '12px', padding: '5px 12px', backgroundColor: G, color: 'white', border: 'none', cursor: 'pointer' }}>Review</button>
                     </div>
@@ -918,7 +920,7 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
                       </div>
                       <div style={{ fontFamily: 'Fraunces, Georgia, serif', fontSize: '16px', color: G, fontWeight: 500, marginBottom: '4px' }}>{p.title}</div>
                       <div style={{ fontSize: '12px', color: 'rgba(28,18,8,0.5)' }}>
-                        {p.flag} {p.city} · {p.submittedBy} · Submitted {new Date(p.submittedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {p.city} · {p.submittedBy} · Submitted {new Date(p.submittedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </div>
                     </div>
                     <button
@@ -952,7 +954,7 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
                     </div>
                     <h2 style={{ fontFamily: 'Fraunces, Georgia, serif', fontSize: '22px', color: G, fontWeight: 500, marginBottom: '10px' }}>{detail.title}</h2>
                     <div style={{ fontSize: '13px', color: 'rgba(28,18,8,0.5)', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-                      <span>{detail.flag} {detail.city}, {detail.country}</span>
+                      <span>{detail.city}, {detail.country}</span>
                     </div>
                   </div>
                   <div style={{ padding: '28px 32px', display: 'grid', gap: '20px' }}>
@@ -1266,7 +1268,7 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
                           </td>
                           <td style={{ padding: '14px 16px' }}>
                             <span style={{ fontSize: '11px', padding: '3px 8px', backgroundColor: c.type === 'article' ? '#dbeafe' : c.type === 'photo' ? '#fef3c7' : '#f3e8ff', color: c.type === 'article' ? '#1e40af' : c.type === 'photo' ? '#92400e' : '#6d28d9', fontWeight: 600 }}>
-                              {c.type === 'article' ? '📄 Artikel' : c.type === 'photo' ? '📷 Foto' : '🎬 Video'}
+                              {c.type === 'article' ? 'Artikel' : c.type === 'photo' ? 'Foto' : 'Video'}
                             </span>
                           </td>
                           <td style={{ padding: '14px 16px', fontSize: '13px', color: 'rgba(28,18,8,0.6)' }}>{c.city}</td>
@@ -1302,7 +1304,7 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
                     <div>
                       <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: G, marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Content Type</label>
                       <div style={{ display: 'flex', gap: '0', border: '1px solid #e8dfc9' }}>
-                        {[{ key: 'article', label: '📄 Article' }, { key: 'photo', label: '📷 Photo' }, { key: 'video', label: '🎬 Video' }].map(t => (
+                        {[{ key: 'article', label: 'Article' }, { key: 'photo', label: 'Photo' }, { key: 'video', label: 'Video' }].map(t => (
                           <button key={t.key} onClick={() => setNewArticle(f => ({ ...f, type: t.key }))}
                             style={{ flex: 1, padding: '9px', fontSize: '13px', border: 'none', cursor: 'pointer', backgroundColor: newArticle.type === t.key ? G : 'transparent', color: newArticle.type === t.key ? 'white' : 'rgba(28,18,8,0.5)' }}>
                             {t.label}
@@ -1419,7 +1421,7 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
                     <div key={voice.id} style={{ border: '1px solid #e8dfc9', padding: '16px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'flex-start' }}>
                         <div>
-                          <div style={{ fontWeight: 600, color: G }}>{voice.flag} {voice.city}</div>
+                          <div style={{ fontWeight: 600, color: G }}>{voice.city}</div>
                           <div style={{ fontSize: '12px', color: 'rgba(28,18,8,0.55)', marginTop: '4px' }}>{voice.name} · {voice.role}</div>
                           <div style={{ fontSize: '13px', color: 'rgba(28,18,8,0.7)', fontStyle: 'italic', marginTop: '8px', lineHeight: 1.5 }}>{voice.quote}</div>
                         </div>
@@ -1431,10 +1433,12 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
                     </div>
                   ))}
                 </div>
-                <div style={{ borderTop: '1px solid #e8dfc9', paddingTop: '20px', display: 'grid', gap: '12px' }}>
+                {!homepageVoiceFormOpen && (
+                  <button onClick={() => { setHomepageVoiceForm({ id: null, city: '', flag: '', quote: '', name: '', role: '' }); setHomepageVoiceFormOpen(true) }} style={{ backgroundColor: G, color: 'white', padding: '9px 18px', border: 'none', cursor: 'pointer', fontSize: '13px' }}>+ Add Voice</button>
+                )}
+                {homepageVoiceFormOpen && <div style={{ borderTop: '1px solid #e8dfc9', paddingTop: '20px', display: 'grid', gap: '12px' }}>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 80px', gap: '12px' }}>
                     <input value={homepageVoiceForm.city} onChange={e => setHomepageVoiceForm(form => ({ ...form, city: e.target.value }))} placeholder="City and country" style={{ padding: '10px 12px', border: '1px solid #e8dfc9', backgroundColor: PARCH, fontSize: '13px' }} />
-                    <input value={homepageVoiceForm.flag} onChange={e => setHomepageVoiceForm(form => ({ ...form, flag: e.target.value }))} placeholder="Flag" style={{ padding: '10px 12px', border: '1px solid #e8dfc9', backgroundColor: PARCH, fontSize: '13px' }} />
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                     <input value={homepageVoiceForm.name} onChange={e => setHomepageVoiceForm(form => ({ ...form, name: e.target.value }))} placeholder="Person name" style={{ padding: '10px 12px', border: '1px solid #e8dfc9', backgroundColor: PARCH, fontSize: '13px' }} />
@@ -1443,9 +1447,9 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
                   <textarea value={homepageVoiceForm.quote} onChange={e => setHomepageVoiceForm(form => ({ ...form, quote: e.target.value }))} rows={4} placeholder="Partner quote" style={{ width: '100%', padding: '10px 12px', border: '1px solid #e8dfc9', backgroundColor: PARCH, fontSize: '13px', boxSizing: 'border-box', resize: 'vertical' }} />
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button onClick={handleSaveHomepageVoice} style={{ backgroundColor: G, color: 'white', padding: '9px 18px', border: 'none', cursor: 'pointer', fontSize: '13px' }}>{homepageVoiceForm.id ? 'Update Voice' : 'Add Voice'}</button>
-                    {homepageVoiceForm.id && <button onClick={() => setHomepageVoiceForm({ id: null, city: '', flag: '🌏', quote: '', name: '', role: '' })} style={{ backgroundColor: 'transparent', color: G, padding: '9px 18px', border: `1px solid ${G}`, cursor: 'pointer', fontSize: '13px' }}>Cancel Edit</button>}
+                    <button onClick={() => { setHomepageVoiceForm({ id: null, city: '', flag: '', quote: '', name: '', role: '' }); setHomepageVoiceFormOpen(false) }} style={{ backgroundColor: 'transparent', color: G, padding: '9px 18px', border: `1px solid ${G}`, cursor: 'pointer', fontSize: '13px' }}>{homepageVoiceForm.id ? 'Cancel Edit' : 'Cancel'}</button>
                   </div>
-                </div>
+                </div>}
               </div>
             </div>
           )}
@@ -1465,10 +1469,9 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
                 <div style={{ backgroundColor: 'white', border: '1px solid #e8dfc9', padding: '24px', marginBottom: '24px' }}>
                   <h3 style={{ fontFamily: 'Fraunces, Georgia, serif', fontSize: '16px', color: G, fontWeight: 500, marginBottom: '16px' }}>{cityForm.id ? 'Edit Partner City' : 'Add Partner City'}</h3>
                   {imageUploadError && <div style={{ backgroundColor: '#fee2e2', color: '#991b1b', padding: '10px 12px', fontSize: '12px', marginBottom: '16px' }}>{imageUploadError}</div>}
-                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 2fr 80px 1fr', gap: '12px', marginBottom: '12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 2fr 1fr', gap: '12px', marginBottom: '12px' }}>
                     <input value={cityForm.name} onChange={e => setCityForm(form => ({ ...form, name: e.target.value }))} placeholder="City name" style={{ padding: '9px 12px', border: '1px solid #e8dfc9', fontSize: '13px', backgroundColor: PARCH }} />
                     <input value={cityForm.country} onChange={e => setCityForm(form => ({ ...form, country: e.target.value }))} placeholder="Country" style={{ padding: '9px 12px', border: '1px solid #e8dfc9', fontSize: '13px', backgroundColor: PARCH }} />
-                    <input value={cityForm.flag} onChange={e => setCityForm(form => ({ ...form, flag: e.target.value }))} placeholder="Flag" style={{ padding: '9px 12px', border: '1px solid #e8dfc9', fontSize: '13px', backgroundColor: PARCH }} />
                     <input type="number" value={cityForm.year} onChange={e => setCityForm(form => ({ ...form, year: e.target.value }))} placeholder="Year" style={{ padding: '9px 12px', border: '1px solid #e8dfc9', fontSize: '13px', backgroundColor: PARCH }} />
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '12px' }}>
@@ -1502,7 +1505,6 @@ export default function AdminDashboard({ auth, setAuth, navigate, partnerCities,
               <div style={{ display: 'grid', gap: '12px' }}>
                 {partnerCities.map(city => (
                   <div key={city.id} style={{ backgroundColor: 'white', border: '1px solid #e8dfc9', padding: '18px 20px', display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    <span style={{ fontSize: '28px' }}>{city.flag}</span>
                     <div style={{ flex: 1 }}>
                       <div style={{ fontFamily: 'Fraunces, Georgia, serif', fontSize: '17px', color: G }}>{city.name}</div>
                       <div style={{ fontSize: '12px', color: 'rgba(28,18,8,0.5)', marginTop: '3px' }}>{city.country} · Partner since {city.year}</div>

@@ -65,7 +65,6 @@ export default function PartnerCityPage({ cityId, navigate, partnerCities, conte
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: '32px', flexWrap: 'wrap' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
-                <span style={{ fontSize: '40px' }}>{city.flag}</span>
                 <div>
                   <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: 'rgba(255,255,255,0.55)', letterSpacing: '0.12em', textTransform: 'uppercase' }}>{city.country} · Partner city since {city.year}</div>
                   <h1 style={{ fontFamily: 'Fraunces, Georgia, serif', fontSize: 'clamp(40px, 6vw, 64px)', color: 'white', fontWeight: 500, lineHeight: 1, marginTop: '4px' }}>{city.name}</h1>
@@ -110,7 +109,7 @@ export default function PartnerCityPage({ cityId, navigate, partnerCities, conte
                 borderBottom: c.id === cityId ? `2px solid ${GOLD}` : '2px solid transparent',
               }}
             >
-              {c.flag} {c.name}
+              {c.name}
             </button>
           ))}
         </div>
@@ -154,8 +153,6 @@ export default function PartnerCityPage({ cityId, navigate, partnerCities, conte
               <div style={{ fontSize: '13px', color: 'rgba(28,18,8,0.6)' }}>
                 <div>Ir. Siti Rahayu Kusuma, M.Hum.</div>
                 <div style={{ marginTop: '2px', color: 'rgba(28,18,8,0.45)' }}>Kepala Sub-Bidang Kerjasama Internasional</div>
-                <div style={{ marginTop: '8px' }}>siti.rahayu@jogjakota.go.id</div>
-                <div>+62 274 515 100 ext. 202</div>
               </div>
             </div>
             <div style={{ borderTop: '1px solid #e8dfc9', paddingTop: '16px', marginTop: '16px' }}>
@@ -356,7 +353,6 @@ export default function PartnerCityPage({ cityId, navigate, partnerCities, conte
                 onMouseEnter={e => { e.currentTarget.style.backgroundColor = GOLD; e.currentTarget.style.color = G; e.currentTarget.style.borderColor = GOLD }}
                 onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.07)'; e.currentTarget.style.color = 'rgba(255,255,255,0.7)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)' }}
               >
-                <span style={{ fontSize: '18px' }}>{c.flag}</span>
                 <span>{c.name}</span>
                 <span style={{ fontSize: '11px', opacity: 0.5 }}>→</span>
               </button>

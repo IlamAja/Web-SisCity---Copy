@@ -102,7 +102,7 @@ export default function LandingPage({ navigate, partnerCities, contentItems, per
   const visibleGalleryItems = galleryCollections[galleryTab]
   const currentVisibleGallery = visibleGalleryItems.length > 0 ? visibleGalleryItems[galleryIndex % visibleGalleryItems.length] : null
   const visiblePersonnel = personnel.filter(person => person.partnerCity === personnelCityId)
-  const personnelCities = [{ id: 'yogyakarta', name: 'Yogyakarta', country: 'Indonesia', flag: '🇮🇩' }, ...partnerCities]
+  const personnelCities = [{ id: 'yogyakarta', name: 'Yogyakarta', country: 'Indonesia' }, ...partnerCities]
 
   useEffect(() => {
     setGalleryIndex(0)
@@ -277,7 +277,6 @@ export default function LandingPage({ navigate, partnerCities, contentItems, per
                 </div>
                 <div style={{ position: 'absolute', bottom: '0', left: '0', right: '0', padding: '20px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                    <span style={{ fontSize: '22px' }}>{city.flag}</span>
                     <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: 'rgba(255,255,255,0.6)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{city.country}</span>
                   </div>
                   <div style={{ fontFamily: 'Fraunces, Georgia, serif', fontSize: '24px', color: 'white', fontWeight: 500, lineHeight: 1 }}>{city.name}</div>
@@ -322,7 +321,7 @@ export default function LandingPage({ navigate, partnerCities, contentItems, per
                 onClick={() => setPersonnelCityId(city.id)}
                 style={{ padding: '10px 16px', whiteSpace: 'nowrap', fontSize: '12px', fontWeight: 600, color: personnelCityId === city.id ? G : 'rgba(28,18,8,0.5)', backgroundColor: personnelCityId === city.id ? '#efe5cf' : 'transparent', border: 'none', borderBottom: personnelCityId === city.id ? `2px solid ${GOLD}` : '2px solid transparent', cursor: 'pointer' }}
               >
-                {city.flag} {city.name}
+                {city.name}
               </button>
             ))}
           </div>
@@ -371,7 +370,7 @@ export default function LandingPage({ navigate, partnerCities, contentItems, per
                     color: galleryTab === tab ? G : 'rgba(255,255,255,0.6)',
                   }}
                 >
-                  {tab === 'photos' ? '📷 Foto' : '🎬 Video'}
+                  {tab === 'photos' ? 'Foto' : 'Video'}
                 </button>
               ))}
             </div>

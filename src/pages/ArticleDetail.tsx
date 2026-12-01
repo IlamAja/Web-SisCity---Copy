@@ -19,7 +19,6 @@ export default function ArticleDetailPage({ articleId, navigate, contentItems, p
     return (
       <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: PARCH }}>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '64px', marginBottom: '16px' }}>📄</div>
           <h2 style={{ fontFamily: 'Fraunces, Georgia, serif', fontSize: '24px', color: G, marginBottom: '8px' }}>Artikel tidak ditemukan</h2>
           <p style={{ color: 'rgba(28,18,8,0.55)', marginBottom: '24px' }}>Artikel ini mungkin belum dipublish atau sudah dihapus.</p>
           <button
@@ -77,7 +76,7 @@ export default function ArticleDetailPage({ articleId, navigate, contentItems, p
                   onClick={() => navigate('partner-city', city.id)}
                   style={{ color: 'rgba(255,255,255,0.5)', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', fontSize: '13px', padding: 0 }}
                 >
-                  {city.flag} {city.name}
+                  {city.name}
                 </button>
                 <span style={{ color: 'rgba(255,255,255,0.3)', fontSize: '13px' }}>›</span>
               </>
@@ -130,7 +129,7 @@ export default function ArticleDetailPage({ articleId, navigate, contentItems, p
             {city && (
               <>
                 <span style={{ color: 'rgba(255,255,255,0.3)', fontSize: '13px' }}>·</span>
-                <span style={{ color: 'rgba(255,255,255,0.55)', fontSize: '13px' }}>{city.flag} {city.name}</span>
+                <span style={{ color: 'rgba(255,255,255,0.55)', fontSize: '13px' }}>{city.name}</span>
               </>
             )}
           </div>

@@ -45,6 +45,8 @@ export default function Portal({ auth, setAuth, navigate, proposals, setProposal
   const [tab, setTab] = useState<PortalTab>('overview')
   const [selectedProposal, setSelectedProposal] = useState<string | null>(null)
   const [loginEmail, setLoginEmail] = useState('')
+  const [loginPassword, setLoginPassword] = useState('')
+  const [showLoginPassword, setShowLoginPassword] = useState(false)
   const [loginMode, setLoginMode] = useState<'login' | 'register'>('login')
   const [loginError, setLoginError] = useState('')
   const [submitted, setSubmitted] = useState(false)
@@ -53,7 +55,7 @@ export default function Portal({ auth, setAuth, navigate, proposals, setProposal
   })
   const [otherCategory, setOtherCategory] = useState('')
   const [registerForm, setRegisterForm] = useState({ name: '', email: '', city: '', photo: '' })
-  const [voiceForm, setVoiceForm] = useState({ city: '', flag: '🌏', quote: '', name: '', role: '', photo: '' })
+  const [voiceForm, setVoiceForm] = useState({ city: '', flag: '', quote: '', name: '', role: '', photo: '' })
   const [voiceSubmitted, setVoiceSubmitted] = useState(false)
 
   const readProfilePhoto = (file: File | undefined, onRead: (value: string) => void) => {
@@ -74,7 +76,7 @@ export default function Portal({ auth, setAuth, navigate, proposals, setProposal
         navigate('admin')
       }
     } else {
-      setLoginError('Email tidak ditemukan. Gunakan salah satu akun demo di bawah.')
+      setLoginError('Email tidak ditemukan atau akun tidak aktif.')
     }
   }
 
@@ -130,10 +132,24 @@ export default function Portal({ auth, setAuth, navigate, proposals, setProposal
                   style={{ width: '100%', padding: '10px 14px', border: '1px solid #e8dfc9', fontSize: '14px', outline: 'none', backgroundColor: PARCH, boxSizing: 'border-box', marginBottom: '8px' }}
                 />
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: G, marginBottom: '6px', letterSpacing: '0.04em', marginTop: '16px' }}>Password</label>
-                <input
-                  type="password" defaultValue="••••••••"
-                  style={{ width: '100%', padding: '10px 14px', border: '1px solid #e8dfc9', fontSize: '14px', outline: 'none', backgroundColor: PARCH, boxSizing: 'border-box', marginBottom: '8px' }}
-                />
+                <div style={{ display: 'flex', marginBottom: '8px' }}>
+                  <input
+                    type={showLoginPassword ? 'text' : 'password'}
+                    value={loginPassword}
+                    onChange={e => setLoginPassword(e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && handleLogin()}
+                    style={{ flex: 1, minWidth: 0, padding: '10px 14px', border: '1px solid #e8dfc9', borderRight: 'none', fontSize: '14px', outline: 'none', backgroundColor: PARCH, boxSizing: 'border-box' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowLoginPassword(show => !show)}
+                    aria-label={showLoginPassword ? 'Sembunyikan password' : 'Lihat password'}
+                    title={showLoginPassword ? 'Sembunyikan password' : 'Lihat password'}
+                    style={{ padding: '0 12px', border: '1px solid #e8dfc9', backgroundColor: PARCH, color: G, cursor: 'pointer', fontSize: '12px' }}
+                  >
+                    {showLoginPassword ? 'Sembunyikan' : 'Lihat'}
+                  </button>
+                </div>
                 {loginError && (
                   <div style={{ backgroundColor: '#fee2e2', border: '1px solid #fecaca', padding: '10px 14px', fontSize: '12px', color: '#991b1b', marginBottom: '16px', lineHeight: 1.5 }}>
                     {loginError}
@@ -145,21 +161,6 @@ export default function Portal({ auth, setAuth, navigate, proposals, setProposal
                 >
                   Access Portal
                 </button>
-
-                {/* Demo accounts */}
-                <div style={{ marginTop: '24px', padding: '16px', backgroundColor: PARCH, border: '1px solid #e8dfc9' }}>
-                  <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: GOLD, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '10px' }}>Demo Accounts</div>
-                  {users.filter(u => u.role !== 'viewer').map(u => (
-                    <button key={u.id} onClick={() => setLoginEmail(u.email)}
-                      style={{ display: 'block', width: '100%', textAlign: 'left', padding: '6px 0', backgroundColor: 'transparent', border: 'none', cursor: 'pointer', fontSize: '12px', color: 'rgba(28,18,8,0.6)', borderBottom: '1px solid #e8dfc9' }}
-                    >
-                      <span style={{ color: u.role === 'admin' ? GOLD : u.role === 'editor' ? '#2980b9' : G, fontWeight: 600 }}>
-                        {`[${roles.find(r => r.name === u.role)?.label || (u.role === 'admin' ? 'Admin' : u.role === 'foreign-rep' ? 'Rep' : 'Editor')}] `}
-                      </span>
-                      {u.email} — {u.city}
-                    </button>
-                  ))}
-                </div>
               </div>
             ) : (
               <div>
@@ -200,9 +201,9 @@ export default function Portal({ auth, setAuth, navigate, proposals, setProposal
               </div>
               <h2 style={{ fontFamily: 'Fraunces, Georgia, serif', fontSize: '24px', color: G, fontWeight: 500, marginBottom: '8px' }}>{detail.title}</h2>
               <div style={{ fontSize: '13px', color: 'rgba(28,18,8,0.5)', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-                <span>📍 {detail.flag} {detail.city}, {detail.country}</span>
-                <span>📅 Submitted: {new Date(detail.submittedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-                <span>🏷️ {detail.category}</span>
+                <span>{detail.city}, {detail.country}</span>
+                <span>Submitted: {new Date(detail.submittedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                <span>{detail.category}</span>
               </div>
             </div>
 
@@ -226,7 +227,7 @@ export default function Portal({ auth, setAuth, navigate, proposals, setProposal
                   backgroundColor: detail.status === 'accepted' ? '#f0fdf4' : detail.status === 'rejected' ? '#fff5f5' : '#fffbeb',
                 }}>
                   <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '10px', color: detail.status === 'accepted' ? '#166534' : detail.status === 'rejected' ? '#991b1b' : '#92400e' }}>
-                    {detail.status === 'accepted' ? '✓ Admin Approval Note' : detail.status === 'rejected' ? '✗ Rejection Reason' : '⏳ Admin Note'}
+                    {detail.status === 'accepted' ? 'Admin Approval Note' : detail.status === 'rejected' ? 'Rejection Reason' : 'Admin Note'}
                   </div>
                   <p style={{ fontSize: '14px', lineHeight: 1.7, color: 'rgba(28,18,8,0.75)' }}>{detail.adminNote}</p>
                   {detail.reviewedBy && (
@@ -239,7 +240,7 @@ export default function Portal({ auth, setAuth, navigate, proposals, setProposal
 
               {detail.status === 'pending' && !detail.adminNote && (
                 <div style={{ padding: '20px', backgroundColor: '#fef3c7', border: '1px solid #fde68a' }}>
-                  <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: '#92400e', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '8px' }}>⏳ Status: Pending Review</div>
+                  <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: '#92400e', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '8px' }}>Status: Pending Review</div>
                   <p style={{ fontSize: '13px', color: '#92400e', lineHeight: 1.6 }}>
                     Your proposal is currently being reviewed by the international cooperation team. Estimated review time: 5–10 working days. You will receive a notification via the registered email address.
                   </p>
@@ -321,7 +322,6 @@ export default function Portal({ auth, setAuth, navigate, proposals, setProposal
             <h2 style={{ fontFamily: 'Fraunces, Georgia, serif', fontSize: '26px', color: G, marginBottom: '8px' }}>Submit Partner Voice</h2>
             {voiceSubmitted ? <div style={{ backgroundColor: '#fef3c7', padding: '20px', color: '#92400e' }}>Partner Voice terkirim dan menunggu validasi admin.</div> : <div style={{ backgroundColor: 'white', border: '1px solid #e8dfc9', padding: '28px', display: 'grid', gap: '12px' }}>
               <input value={voiceForm.city} onChange={e => setVoiceForm(f => ({ ...f, city: e.target.value }))} placeholder="City and country" style={{ padding: '10px', border: '1px solid #e8dfc9', backgroundColor: PARCH }} />
-              <input value={voiceForm.flag} onChange={e => setVoiceForm(f => ({ ...f, flag: e.target.value }))} placeholder="Flag" style={{ padding: '10px', border: '1px solid #e8dfc9', backgroundColor: PARCH }} />
               <input value={voiceForm.name} onChange={e => setVoiceForm(f => ({ ...f, name: e.target.value }))} placeholder="Your public name" style={{ padding: '10px', border: '1px solid #e8dfc9', backgroundColor: PARCH }} />
               <input value={voiceForm.role} onChange={e => setVoiceForm(f => ({ ...f, role: e.target.value }))} placeholder="Public role / title" style={{ padding: '10px', border: '1px solid #e8dfc9', backgroundColor: PARCH }} />
               <textarea value={voiceForm.quote} onChange={e => setVoiceForm(f => ({ ...f, quote: e.target.value }))} rows={5} placeholder="Write your quote" style={{ padding: '10px', border: '1px solid #e8dfc9', backgroundColor: PARCH, resize: 'vertical' }} />
@@ -396,7 +396,6 @@ export default function Portal({ auth, setAuth, navigate, proposals, setProposal
               <div style={{ display: 'grid', gap: '20px' }}>
                 {/* City rep info */}
                 <div style={{ backgroundColor: PARCH, border: '1px solid #e8dfc9', padding: '16px', display: 'flex', gap: '16px', alignItems: 'center' }}>
-                  <div style={{ fontSize: '28px' }}>{partnerCities.find(c => c.name === auth.city)?.flag ?? '🌏'}</div>
                   <div>
                     <div style={{ fontSize: '12px', color: 'rgba(28,18,8,0.5)' }}>Submitting as</div>
                     <div style={{ fontWeight: 600, color: G }}>{auth.name} · {auth.city}</div>
@@ -466,7 +465,7 @@ export default function Portal({ auth, setAuth, navigate, proposals, setProposal
                         cityId: partnerCities.find(city => city.name === auth.city)?.id ?? auth.city.toLowerCase().replace(/\s+/g, '-'),
                         city: auth.city,
                         country: 'International Partner',
-                        flag: partnerCities.find(city => city.name === auth.city)?.flag ?? '🌏',
+                        flag: '',
                         submittedBy: auth.name,
                         submittedAt: new Date().toISOString().split('T')[0],
                         title: form.title,

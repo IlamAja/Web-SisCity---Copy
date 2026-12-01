@@ -52,13 +52,13 @@ export default function Footer({ navigate }: Props) {
           <h4 className="text-xs font-semibold tracking-widest uppercase mb-5" style={{ color: '#c9963a' }}>Sister Cities</h4>
           <ul className="space-y-3 text-sm">
             {[
-              { label: '🇯🇵 Kyoto, Jepang', id: 'kyoto' },
-              { label: '🇳🇱 Leiden, Belanda', id: 'leiden' },
-              { label: '🇰🇷 Gwangju, Korsel', id: 'gwangju' },
-              { label: '🇩🇪 Tübingen, Jerman', id: 'tubingen' },
-              { label: '🇳🇿 Wellington, NZ', id: 'wellington' },
-              { label: '🇨🇳 Haikou, China', id: 'haikou' },
-              { label: '🇨🇿 Hluboká nad Vltavou, Ceko', id: 'hluboka-nad-vltavou' },
+              { label: 'Kyoto, Jepang', id: 'kyoto' },
+              { label: 'Leiden, Belanda', id: 'leiden' },
+              { label: 'Gwangju, Korsel', id: 'gwangju' },
+              { label: 'Tübingen, Jerman', id: 'tubingen' },
+              { label: 'Wellington, NZ', id: 'wellington' },
+              { label: 'Haikou, China', id: 'haikou' },
+              { label: 'Hluboká nad Vltavou, Ceko', id: 'hluboka-nad-vltavu', },
             ].map(c => (
               <li key={c.id}>
                 <button onClick={() => navigate('partner-city', c.id)} className="hover:text-white transition-colors text-left" style={{ color: 'rgba(255,255,255,0.55)' }}>
